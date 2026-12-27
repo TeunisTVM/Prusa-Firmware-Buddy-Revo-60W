@@ -140,6 +140,13 @@
 #if HAS_WASTEBIN_FILL_TRACKING()
     #include <feature/wastebin_watcher/wastebin_watcher.hpp>
 #endif
+
+#include <option/has_hotend_type_support.h>
+
+#if HAS_HOTEND_TYPE_SUPPORT()
+    #include <hotend_type.hpp>
+#endif
+
 #if HAS_INDX()
     #include <tool/hotend/hotend/indx_hotend.hpp>
 #endif
