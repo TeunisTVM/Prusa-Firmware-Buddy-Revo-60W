@@ -42,6 +42,13 @@
 
 #include "configuration_store.h"
 
+#include <option/has_hotend_type_support.h>
+
+#if HAS_HOTEND_TYPE_SUPPORT()
+  #include <hotend_type.hpp>
+  #include <config_store/store_instance.hpp>
+#endif
+
 #include <option/has_pause.h>
 #include <option/has_planner.h>
 #if HAS_PLANNER()
@@ -316,7 +323,16 @@ void MarlinSettings::reset() {
 
   #if ENABLED(PIDTEMP)
     for (auto tool : PhysicalToolIndex::all()) {
-      Hotend::for_tool(tool).set_nozzle_pid_config(HotendPIDConfig{});
+      HotendPIDConfig pid {};
+  #if HAS_HOTEND_TYPE_SUPPORT()
+      if (config_store().hotend_type.get(tool.to_raw()) == HotendType::e3d_revo_60w) {
+        // E3D Revo HF 60 W: measured PID, DOE Series 4-7
+        pid.Kp = 18.50f;
+        pid.Ki = scalePID_i(0.550f);
+        pid.Kd = scalePID_d(26.00f);
+      }
+  #endif
+      Hotend::for_tool(tool).set_nozzle_pid_config(pid);
     }
   #endif
 
